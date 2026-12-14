@@ -1,0 +1,65 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.metrics import (
+    ConfusionMatrixDisplay,
+    accuracy_score,
+    precision_score,
+    recall_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+
+# 1. Load Dataset (with fallback mock data)
+try:
+  df = pd.read_csv('diabetes.csv').dropna()
+except FileNotFoundError:
+  np.random.seed(42)
+  cols = [
+      'Pregnancies',
+      'Glucose',
+      'BloodPressure',
+      'SkinThickness',
+      'Insulin',
+      'BMI',
+      'DiabetesPedigreeFunction',
+      'Age',
+      'Outcome',
+  ]
+  df = pd.DataFrame(np.random.rand(500, 8) * 100, columns=cols[:-1])
+  df['Outcome'] = np.random.randint(0, 2, 500)
+
+# 2. Features, Target, Split & Scaling
+X = df.drop(columns=['Outcome'])
+y = df['Outcome']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# 3. Train KNN Model
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train, y_train)
+y_pred = knn.predict(X_test)
+
+# 4. Compute Metrics
+acc = accuracy_score(y_test, y_pred)
+print(f'Accuracy:   {acc:.4f}')
+print(f'Error Rate: {1 - acc:.4f}')
+print(f'Precision:  {precision_score(y_test, y_pred):.4f}')
+print(f'Recall:     {recall_score(y_test, y_pred):.4f}')
+
+# 5. Visualize Confusion Matrix
+ConfusionMatrixDisplay.from_predictions(
+    y_test,
+    y_pred,
+    display_labels=['No Diabetes', 'Diabetes'],
+    cmap='Blues',
+    colorbar=False,
+)
+plt.title('Confusion Matrix')
+plt.show()

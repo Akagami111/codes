@@ -1,0 +1,50 @@
+#include <iostream>
+#include <vector>
+#include <thread>
+#include <chrono>
+#include <algorithm>
+using namespace std;
+using namespace std::chrono;
+
+void mergeArr(vector<int>& a, int l, int m, int r) {
+    vector<int> temp;
+    int i = l, j = m + 1;
+    while (i <= m && j <= r) temp.push_back(a[i] < a[j] ? a[i++] : a[j++]);
+    while (i <= m) temp.push_back(a[i++]);
+    while (j <= r) temp.push_back(a[j++]);
+    for (int k = 0; k < temp.size(); k++) a[l + k] = temp[k];
+}
+
+void mergeSort(vector<int>& a, int l, int r, int depth = 0) {
+    if (l >= r) return;
+    int m = (l + r) / 2;
+    if (depth > 0) {
+        thread t(mergeSort, ref(a), l, m, depth - 1);
+        mergeSort(a, m + 1, r, depth - 1);
+        t.join();
+    } else {
+        mergeSort(a, l, m, 0);
+        mergeSort(a, m + 1, r, 0);
+    }
+    mergeArr(a, l, m, r);
+}
+
+void testCase(string label, vector<int> a) {
+    vector<int> b = a;
+    auto t1 = high_resolution_clock::now();
+    mergeSort(a, 0, a.size() - 1, 0);
+    auto t2 = high_resolution_clock::now();
+    mergeSort(b, 0, b.size() - 1, 2);
+    auto t3 = high_resolution_clock::now();
+    cout << label << " -> Normal: " << duration_cast<milliseconds>(t2 - t1).count()
+         << " ms | Multithreaded: " << duration_cast<milliseconds>(t3 - t2).count() << " ms\n";
+}
+
+int main() {
+    int n = 50000;
+    vector<int> best(n), worst(n);
+    for (int i = 0; i < n; i++) { best[i] = i; worst[i] = n - i; }
+    testCase("Best Case ", best);
+    testCase("Worst Case", worst);
+    return 0;
+}

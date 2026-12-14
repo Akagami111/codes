@@ -1,0 +1,44 @@
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+struct Item {
+    double value, weight;
+};
+
+bool compare(Item a, Item b) {
+    return (a.value / a.weight) > (b.value / b.weight);
+}
+
+double fractionalKnapsack(double capacity, vector<Item>& items) {
+    sort(items.begin(), items.end(), compare);
+
+    double totalValue = 0.0;
+    for (const auto& item : items) {
+        if (capacity >= item.weight) {
+            capacity -= item.weight;
+            totalValue += item.value;
+        } else {
+            totalValue += item.value * (capacity / item.weight);
+            break; 
+        }
+    }
+    return totalValue;
+}
+
+int main() {
+    int n;
+    double capacity;
+    cout << "Enter number of items and knapsack capacity: ";
+    cin >> n >> capacity;
+
+    vector<Item> items(n);
+    cout << "Enter value and weight for each item:\n";
+    for (int i = 0; i < n; i++) {
+        cin >> items[i].value >> items[i].weight;
+    }
+
+    cout << "Maximum value in Knapsack = " << fractionalKnapsack(capacity, items) << endl;
+    return 0;
+}

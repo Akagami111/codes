@@ -1,0 +1,28 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+# 1. Function f(x) = (x + 3)^2 and its derivative f'(x) = 2*(x + 3)
+f = lambda x: (x + 3) ** 2
+df = lambda x: 2 * (x + 3)
+
+# 2. Gradient Descent
+x = 2.0  # Initial point
+lr = 0.1  # Learning rate
+history = [x]
+
+for _ in range(50):
+  x = x - lr * df(x)
+  history.append(x)
+
+print(f"Local minimum at x = {x:.4f}, f(x) = {f(x):.4f}")
+
+# 3. Simple Plot
+curve_x = np.linspace(-6, 3, 100)
+plt.plot(curve_x, f(curve_x), label="f(x) = (x + 3)^2")
+plt.plot(history, [f(i) for i in history], "ro-", label="Descent Steps")
+plt.title("Gradient Descent Visualization")
+plt.xlabel("x")
+plt.ylabel("f(x)")
+plt.legend()
+plt.grid(True)
+plt.show()

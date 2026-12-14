@@ -1,0 +1,26 @@
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score
+from sklearn.model_selection import train_test_split
+
+# 1. Load built-in Titanic dataset (no CSV upload needed)
+df = sns.load_dataset('titanic')[['survived', 'pclass', 'sex', 'age', 'fare']].dropna()
+
+# 2. Encode 'sex' (male/female -> 0/1) & Split X, y
+df = pd.get_dummies(df, columns=['sex'], drop_first=True)
+X = df.drop(columns=['survived'])
+y = df['survived']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 3. Train & Evaluate
+model = RandomForestClassifier(n_estimators=50, random_state=42)
+model.fit(X_train, y_train)
+preds = model.predict(X_test)
+
+print(f'Accuracy: {accuracy_score(y_test, preds):.4f}')
+ConfusionMatrixDisplay.from_predictions(y_test, preds, display_labels=['Died', 'Survived'], cmap='Blues', colorbar=False)
+plt.title('Titanic Survival Confusion Matrix')
+plt.show()

@@ -1,0 +1,32 @@
+import glob, cv2
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+# 1. Load student signature images from 'signatures/<student_name>/*.png' (with fallback)
+X, y = [], []
+for path in glob.glob('signatures/*/*.png'):
+    img = cv2.imread(path, cv2.IMREAD_GRAYSCALE)
+    img = cv2.resize(img, (64, 32)).flatten()
+    X.append(img)
+    y.append(path.split('/')[-2])
+
+# Synthetic fallback if no image folder exists
+if len(X) == 0:
+    np.random.seed(42)
+    X = np.vstack([np.random.normal(i * 50, 15, (30, 64 * 32)) for i in range(3)])
+    y = np.repeat(['Student_A', 'Student_B', 'Student_C'], 30)
+
+# 2. Split & Train SVM Classifier
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+model = SVC(kernel='linear')
+model.fit(X_train, y_train)
+preds = model.predict(X_test)
+
+# 3. Evaluate & Plot
+print(f'Accuracy: {accuracy_score(y_test, preds):.4f}')
+ConfusionMatrixDisplay.from_predictions(y_test, preds, cmap='Blues', colorbar=False)
+plt.title('Signature Identification CM')
+plt.show()

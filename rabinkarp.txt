@@ -1,0 +1,46 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+void naive(string txt, string pat) {
+    int n = txt.size(), m = pat.size(), comp = 0;
+    cout << "Naive matches at: ";
+    for (int i = 0; i <= n - m; i++) {
+        int j = 0;
+        while (j < m && (++comp, txt[i + j] == pat[j])) j++;
+        if (j == m) cout << i << " ";
+    }
+    cout << "| Comparisons: " << comp << "\n";
+}
+
+void rabinKarp(string txt, string pat) {
+    int n = txt.size(), m = pat.size(), d = 256, q = 101;
+    int p = 0, t = 0, h = 1, comp = 0;
+    for (int i = 0; i < m - 1; i++) h = (h * d) % q;
+    for (int i = 0; i < m; i++) {
+        p = (d * p + pat[i]) % q;
+        t = (d * t + txt[i]) % q;
+    }
+    cout << "Rabin-Karp matches at: ";
+    for (int i = 0; i <= n - m; i++) {
+        if (p == t) {
+            int j = 0;
+            while (j < m && (++comp, txt[i + j] == pat[j])) j++;
+            if (j == m) cout << i << " ";
+        }
+        if (i < n - m) {
+            t = (d * (t - txt[i] * h) + txt[i + m]) % q;
+            if (t < 0) t += q;
+        }
+    }
+    cout << "| Comparisons: " << comp << "\n";
+}
+
+int main() {
+    string txt, pat;
+    cout << "Enter text and pattern: ";
+    cin >> txt >> pat;
+    naive(txt, pat);
+    rabinKarp(txt, pat);
+    return 0;
+}
